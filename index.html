@@ -55,14 +55,35 @@
       background: rgba(253, 205, 37, 0.28);
     }
 
-    /* Never squish 1280x226 banner horizontally — keep exact Figma proportions with clean scroll on narrow screens */
+    /* Clean responsive scaling: Desktop shrinks proportionally down to 641px, then switches cleanly to Mobile! */
+    .desktop-scaler {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      justify-content: center;
+      overflow: visible;
+    }
+
     .block {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 10px;
-      max-width: 100%;
-      overflow-x: auto;
-      padding-bottom: 6px;
+      width: 100%;
+      max-width: 1280px;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .desktop-only {
+        display: none;
+      }
+      .mobile-only {
+        display: flex;
+      }
     }
 
     .block-label {
@@ -322,7 +343,7 @@
     }
 
     .banner-desktop .banner-bg {
-      background-image: url("./assets/wheel-desktop-bg.png");
+      background-image: url("./assets/wheel-desktop-bg.png?v=2");
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -394,7 +415,7 @@
     }
 
     .banner-mobile .banner-bg {
-      background-image: url("./assets/wheel-mobile-bg.png");
+      background-image: url("./assets/wheel-mobile-bg.png?v=2");
       animation: mobileBreath 9s ease-in-out infinite;
     }
 
@@ -573,9 +594,10 @@
   </style>
 </head>
 <body>
-  <!-- DESKTOP BANNER -->
-  <div class="block">
-    <div class="banner banner-desktop" id="bannerDesktop">
+  <!-- DESKTOP BANNER (scales proportionally down to 641px) -->
+  <div class="block desktop-only">
+    <div class="desktop-scaler" id="deskScaler">
+      <div class="banner banner-desktop" id="bannerDesktop">
       <div class="bg-clip">
         <div class="banner-bg" id="deskBg"></div>
         <div class="bokeh-layer" id="deskBokeh" aria-hidden="true"></div>
@@ -600,11 +622,12 @@
         <a class="btn-promo" href="https://wildwin.io/onaim/fortunewheel" target="_blank" rel="noopener">View more</a>
         <canvas class="orbit-layer orbit-front" data-mode="desktop"></canvas>
       </div>
+      </div>
     </div>
   </div>
 
-  <!-- MOBILE BANNER -->
-  <div class="block">
+  <!-- MOBILE BANNER (switches automatically at <= 640px) -->
+  <div class="block mobile-only">
     <div class="banner banner-mobile" id="bannerMobile">
       <div class="bg-clip">
         <div class="banner-bg"></div>
@@ -643,6 +666,20 @@
       });
     }
     window.addEventListener('load', replayEntrance);
+
+    // Proportional Desktop scaling (1280px down to 641px — zero wrap, zero overlap!)
+    const deskScaler = document.getElementById('deskScaler');
+    const deskBannerEl = document.getElementById('bannerDesktop');
+    function updateDesktopScale() {
+      if (!deskScaler || !deskBannerEl) return;
+      const avail = Math.min(1280, window.innerWidth - 48);
+      const scale = Math.max(0.1, Math.min(1, avail / 1280));
+      deskBannerEl.style.transformOrigin = 'top center';
+      deskBannerEl.style.transform = `scale(${scale.toFixed(4)})`;
+      deskScaler.style.height = `${Math.round(226 * scale)}px`;
+    }
+    window.addEventListener('resize', updateDesktopScale);
+    updateDesktopScale();
 
     // Shared preloaded 36-frame coin spritesheet for razor-sharp canvas drawImage (zero sub-pixel glitch!)
     const coinSpriteImg = new Image();
