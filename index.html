@@ -55,11 +55,14 @@
       background: rgba(253, 205, 37, 0.28);
     }
 
+    /* Never squish 1280x226 banner horizontally — keep exact Figma proportions with clean scroll on narrow screens */
     .block {
       display: flex;
       flex-direction: column;
       gap: 10px;
       max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 6px;
     }
 
     .block-label {
@@ -313,7 +316,7 @@
     /* ============ DESKTOP BANNER (1280 × 226) ============ */
     .banner-desktop {
       width: 1280px;
-      max-width: calc(100vw - 48px);
+      flex-shrink: 0;
       height: 226px;
       border-radius: 16px;
     }
