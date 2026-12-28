@@ -421,6 +421,7 @@
       background:
         radial-gradient(ellipse 80% 90% at 32% 18%, rgba(255, 255, 255, 0.2), transparent 65%),
         linear-gradient(180deg, #ffe359 0%, #f0b800 100%);
+      border: 1px solid rgba(253, 205, 37, 0.45);
       box-shadow:
         0 -2.57px 0 #ba8e00 inset,
         0 1.03px 0 rgba(255, 255, 255, 0.6) inset,
@@ -450,25 +451,25 @@
     <div class="bg-clip">
       <div class="banner-bg"></div>
       <div class="bokeh-layer" aria-hidden="true">
-        <!-- Lower tier: semi-transparent (0.45–0.60), denser -->
-        <span class="bokeh low" style="--x:7%;  --sz:5px; --dur:6.4s; --dl:-1.0s; --dx:8px;   --op:0.50; --bl:0.8px; --c1:#e6fff5; --c2:rgba(2,218,138,0.5)"></span>
-        <span class="bokeh low" style="--x:16%; --sz:4px; --dur:5.8s; --dl:-3.2s; --dx:-6px;  --op:0.55; --bl:0.6px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.52)"></span>
-        <span class="bokeh low" style="--x:28%; --sz:7px; --dur:7.2s; --dl:-4.8s; --dx:10px;  --op:0.46; --bl:1.2px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.45)"></span>
-        <span class="bokeh low" style="--x:39%; --sz:4px; --dur:6.0s; --dl:-2.1s; --dx:-8px;  --op:0.58; --bl:0.6px; --c1:#ffffff; --c2:rgba(2,218,138,0.52)"></span>
-        <span class="bokeh low" style="--x:48%; --sz:6px; --dur:6.9s; --dl:-5.4s; --dx:9px;   --op:0.50; --bl:1.0px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.48)"></span>
-        <span class="bokeh low" style="--x:55%; --sz:5px; --dur:6.1s; --dl:-0.7s; --dx:-7px;  --op:0.56; --bl:0.8px; --c1:#e6fff5; --c2:rgba(2,218,138,0.52)"></span>
-        <span class="bokeh low" style="--x:63%; --sz:4px; --dur:5.6s; --dl:-2.9s; --dx:10px;  --op:0.60; --bl:0.5px; --c1:#ffffff; --c2:rgba(2,218,138,0.55)"></span>
-        <span class="bokeh low" style="--x:71%; --sz:7px; --dur:7.4s; --dl:-4.1s; --dx:-9px;  --op:0.48; --bl:1.2px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.48)"></span>
-        <span class="bokeh low" style="--x:78%; --sz:5px; --dur:6.3s; --dl:-1.5s; --dx:8px;   --op:0.54; --bl:0.7px; --c1:#e6fff5; --c2:rgba(2,218,138,0.50)"></span>
-        <span class="bokeh low" style="--x:86%; --sz:4px; --dur:5.9s; --dl:-3.8s; --dx:-6px;  --op:0.56; --bl:0.6px; --c1:#ffffff; --c2:rgba(2,218,138,0.52)"></span>
-        <span class="bokeh low" style="--x:93%; --sz:6px; --dur:7.0s; --dl:-0.4s; --dx:7px;   --op:0.48; --bl:1.0px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.46)"></span>
+        <!-- Lower tier: softer semi-transparent (0.22–0.32) -->
+        <span class="bokeh low" style="--x:7%;  --sz:5px; --dur:6.4s; --dl:-1.0s; --dx:8px;   --op:0.26; --bl:0.8px; --c1:#e6fff5; --c2:rgba(2,218,138,0.45)"></span>
+        <span class="bokeh low" style="--x:16%; --sz:4px; --dur:5.8s; --dl:-3.2s; --dx:-6px;  --op:0.28; --bl:0.6px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.45)"></span>
+        <span class="bokeh low" style="--x:28%; --sz:7px; --dur:7.2s; --dl:-4.8s; --dx:10px;  --op:0.22; --bl:1.2px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.40)"></span>
+        <span class="bokeh low" style="--x:39%; --sz:4px; --dur:6.0s; --dl:-2.1s; --dx:-8px;  --op:0.30; --bl:0.6px; --c1:#ffffff; --c2:rgba(2,218,138,0.45)"></span>
+        <span class="bokeh low" style="--x:48%; --sz:6px; --dur:6.9s; --dl:-5.4s; --dx:9px;   --op:0.24; --bl:1.0px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.42)"></span>
+        <span class="bokeh low" style="--x:55%; --sz:5px; --dur:6.1s; --dl:-0.7s; --dx:-7px;  --op:0.28; --bl:0.8px; --c1:#e6fff5; --c2:rgba(2,218,138,0.45)"></span>
+        <span class="bokeh low" style="--x:63%; --sz:4px; --dur:5.6s; --dl:-2.9s; --dx:10px;  --op:0.32; --bl:0.5px; --c1:#ffffff; --c2:rgba(2,218,138,0.48)"></span>
+        <span class="bokeh low" style="--x:71%; --sz:7px; --dur:7.4s; --dl:-4.1s; --dx:-9px;  --op:0.24; --bl:1.2px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.42)"></span>
+        <span class="bokeh low" style="--x:78%; --sz:5px; --dur:6.3s; --dl:-1.5s; --dx:8px;   --op:0.28; --bl:0.7px; --c1:#e6fff5; --c2:rgba(2,218,138,0.44)"></span>
+        <span class="bokeh low" style="--x:86%; --sz:4px; --dur:5.9s; --dl:-3.8s; --dx:-6px;  --op:0.30; --bl:0.6px; --c1:#ffffff; --c2:rgba(2,218,138,0.46)"></span>
+        <span class="bokeh low" style="--x:93%; --sz:6px; --dur:7.0s; --dl:-0.4s; --dx:7px;   --op:0.24; --bl:1.0px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.42)"></span>
 
-        <!-- Upper tier: rarer, softer, fading close to 100% transparent (0.12–0.22) -->
-        <span class="bokeh high" style="--x:18%; --sz:12px; --dur:9.8s;  --dl:-2.4s; --dx:14px;  --op:0.16; --bl:2.8px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.38)"></span>
-        <span class="bokeh high" style="--x:42%; --sz:10px; --dur:10.4s; --dl:-6.1s; --dx:-12px; --op:0.18; --bl:2.6px; --c1:#9effda; --c2:rgba(2,218,138,0.36)"></span>
-        <span class="bokeh high" style="--x:64%; --sz:14px; --dur:11.0s; --dl:-3.7s; --dx:12px;  --op:0.14; --bl:3.2px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.35)"></span>
-        <span class="bokeh high" style="--x:79%; --sz:9px;  --dur:9.2s;  --dl:-5.0s; --dx:-10px; --op:0.22; --bl:2.4px; --c1:#e6fff5; --c2:rgba(2,218,138,0.40)"></span>
-        <span class="bokeh high" style="--x:91%; --sz:11px; --dur:10.6s; --dl:-1.3s; --dx:-14px; --op:0.16; --bl:2.8px; --c1:#9effda; --c2:rgba(2,218,138,0.36)"></span>
+        <!-- Upper tier: rare, whisper-soft (0.07–0.11) -->
+        <span class="bokeh high" style="--x:18%; --sz:12px; --dur:9.8s;  --dl:-2.4s; --dx:14px;  --op:0.08; --bl:2.8px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.34)"></span>
+        <span class="bokeh high" style="--x:42%; --sz:10px; --dur:10.4s; --dl:-6.1s; --dx:-12px; --op:0.09; --bl:2.6px; --c1:#9effda; --c2:rgba(2,218,138,0.32)"></span>
+        <span class="bokeh high" style="--x:64%; --sz:14px; --dur:11.0s; --dl:-3.7s; --dx:12px;  --op:0.07; --bl:3.2px; --c1:#b8ffe4; --c2:rgba(2,218,138,0.30)"></span>
+        <span class="bokeh high" style="--x:79%; --sz:9px;  --dur:9.2s;  --dl:-5.0s; --dx:-10px; --op:0.11; --bl:2.4px; --c1:#e6fff5; --c2:rgba(2,218,138,0.36)"></span>
+        <span class="bokeh high" style="--x:91%; --sz:11px; --dur:10.6s; --dl:-1.3s; --dx:-14px; --op:0.08; --bl:2.8px; --c1:#9effda; --c2:rgba(2,218,138,0.32)"></span>
       </div>
       <div class="banner-fade"></div>
     </div>
