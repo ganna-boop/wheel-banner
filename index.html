@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wheel of Fortune — Live HTML5 Banners (Desktop + Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Boldonse&family=Inter:wght@400;500;600&family=Roboto:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0d0f14;
+      color: #e6e8ee;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      padding: 40px 24px 80px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      color: rgba(230, 232, 238, 0.85);
+    }
+
+    .toolbar button {
+      background: rgba(253, 205, 37, 0.16);
+      color: #ffe359;
+      border: 1px solid rgba(253, 205, 37, 0.4);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      background: rgba(253, 205, 37, 0.28);
+    }
+
+    .block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 100%;
+    }
+
+    .block-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(230, 232, 238, 0.52);
+    }
+
+    /* ============ SHARED BANNER CORE ============ */
+    /* Outer banner contour clips cleanly (overflow: hidden), while text layers stay overflow: visible */
+    .banner {
+      position: relative;
+      overflow: hidden;
+      background: #060914;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+
+    /* Clip only the background image to the banner rounded corners, never clip text/CTA glow */
+    .bg-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .banner-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .banner-fade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(5, 8, 22, 0.88) 0%, rgba(5, 8, 22, 0.56) 36%, rgba(5, 8, 22, 0) 64%);
+    }
+
+    /* Headline / Copy block */
+    .copy {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+
+    /* Ensure zero clipping on any text layers (Boldonse has tall metrics) */
+    .copy,
+    .subtitle,
+    .jackpot-word,
+    .amount-wrap {
+      overflow: visible;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(253, 205, 37, 0.72);
+      background: rgba(6, 10, 24, 0.62);
+      color: #fdcd25;
+      font-family: "Boldonse", Impact, sans-serif;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      width: fit-content;
+      overflow: visible;
+    }
+
+    .subtitle,
+    .jackpot-word,
+    .amount-wrap {
+      font-family: "Boldonse", Impact, sans-serif;
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      color: #ffffff;
+    }
+
+    .jackpot-word {
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Shimmer sweep on $ 50,000 — generous padding + negative margin so glyphs NEVER clip! */
+    .amount {
+      display: inline-block;
+      padding: 0.22em 0.08em;
+      margin: -0.22em -0.08em;
+      color: #02da8a;
+      background: linear-gradient(
+        105deg,
+        #02da8a 0%,
+        #02da8a 38%,
+        #b8ffe4 50%,
+        #02da8a 62%,
+        #02da8a 100%
+      );
+      background-size: 260% 100%;
+      background-position: 140% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(2, 218, 138, 0.28));
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0%, 58% { background-position: 140% 0; }
+      100% { background-position: -120% 0; }
+    }
+
+    /* Smoother, softer staggered entrance for text ONLY */
+    .anim-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition:
+        opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .banner.entered .anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .banner.entered .d1 { transition-delay: 0.10s; }
+    .banner.entered .d2 { transition-delay: 0.28s; }
+    .banner.entered .d3 { transition-delay: 0.46s; }
+    .banner.entered .d4 { transition-delay: 0.64s; }
+
+    /* ============ CTA STAGE (3D Orbit Glow + Figma 95:1810 Button) ============ */
+    .cta-stage {
+      position: absolute;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      will-change: transform;
+    }
+
+    .orbit-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .orbit-back { z-index: 1; }
+    .orbit-front { z-index: 3; }
+
+    .btn-base-glow {
+      position: absolute;
+      z-index: 0;
+      border-radius: 50%;
+      background: #04081b;
+      filter: blur(18px);
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .btn-promo {
+      position: relative;
+      z-index: 2;
+      isolation: isolate;
+      border: 0;
+      border-radius: 8.2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      color: #03081c;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-style: normal;
+      letter-spacing: 0;
+      line-height: 1;
+      text-shadow: 0 0.51px 0 #dfaa00;
+      background: #fdcd25;
+      box-shadow:
+        0 -2.57px 0 #ba8e00 inset,
+        0 1.03px 0 rgba(255, 255, 255, 0.6) inset,
+        0 3.09px 6.69px rgba(158, 121, 0, 0.39);
+      transition:
+        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Smooth crossfade hover gradient — zero flicker on mouseleave! */
+    .btn-promo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: -1;
+      background: linear-gradient(180deg, #ffe359 0%, #f0b800 56.8%, #ac8400 100%);
+      box-shadow:
+        0 -2.57px 0 #ba8e00 inset,
+        0 1.03px 0 rgba(255, 255, 255, 0.6) inset;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .btn-promo:hover::before {
+      opacity: 1;
+    }
+
+    .btn-promo:hover {
+      box-shadow:
+        0 -2.57px 0 #ba8e00 inset,
+        0 1.03px 0 rgba(255, 255, 255, 0.6) inset,
+        0 3.09px 6.69px rgba(158, 121, 0, 0.39),
+        0 12.35px 12.35px rgba(158, 121, 0, 0.34),
+        0 27.78px 16.98px rgba(158, 121, 0, 0.20),
+        0 49.90px 20.06px rgba(158, 121, 0, 0.06);
+    }
+
+    .btn-promo:active {
+      transform: translateY(1px);
+    }
+
+    /* Multi-plane 3D orbiting coins embedded inside CTA stage (spin on own axis + orbit button!) */
+    .cta-coin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--csize, 26px);
+      height: var(--csize, 26px);
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    .cta-coin .coin-sprite {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============ DESKTOP BANNER (1280 × 226) ============ */
+    .banner-desktop {
+      width: 1280px;
+      max-width: calc(100vw - 48px);
+      height: 226px;
+      border-radius: 16px;
+    }
+
+    .banner-desktop .banner-bg {
+      background-image: url("./assets/wheel-desktop-bg.png");
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .banner-desktop .copy {
+      height: 100%;
+      justify-content: center;
+      padding-left: 185px;
+      gap: 10px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .banner-desktop .top-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .banner-desktop .badge {
+      font-size: 11.77px;
+      height: 26px;
+      min-width: 130px;
+      padding: 2px 12px 0;
+      border-radius: 4px;
+    }
+
+    .banner-desktop .subtitle {
+      font-size: 20px;
+    }
+
+    .banner-desktop .amount {
+      font-size: 54px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .banner-desktop .jackpot-word {
+      font-size: 31.5px;
+      margin-top: 2px;
+    }
+
+    /* 20px from yellow button bottom edge to banner bottom (half of 40px):
+       stage height 130, btn height 40 → inner bottom pad = 45px → bottom: -25px gives 20px */
+    .banner-desktop .cta-stage {
+      right: 132px;
+      bottom: -25px;
+      width: 300px;
+      height: 130px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .banner-desktop .btn-base-glow {
+      width: 236px;
+      height: 73px;
+      transform: translateY(18px);
+    }
+
+    .banner-desktop .btn-promo {
+      width: 119px;
+      height: 40px;
+      padding: 0 26px;
+      font-size: 14px;
+    }
+
+    /* ============ MOBILE BANNER (344 × 152) ============ */
+    .banner-mobile {
+      width: 344px;
+      height: 152px;
+      border-radius: 13.5px;
+    }
+
+    .banner-mobile .banner-bg {
+      background-image: url("./assets/wheel-mobile-bg.png");
+      animation: mobileBreath 9s ease-in-out infinite;
+    }
+
+    @keyframes mobileBreath {
+      0%, 100% { transform: scale(1.0); }
+      50% { transform: scale(1.045); }
+    }
+
+    .banner-mobile .banner-fade {
+      background: linear-gradient(90deg, rgba(5, 8, 22, 0.90) 0%, rgba(5, 8, 22, 0.58) 46%, rgba(5, 8, 22, 0) 76%);
+    }
+
+    .banner-mobile .copy {
+      height: 100%;
+      justify-content: center;
+      padding-left: 14px;
+      gap: 6px;
+    }
+
+    .banner-mobile .badge {
+      font-size: 8.03px;
+      height: 20px;
+      min-width: 87px;
+      padding: 2px 8px 0;
+      border-radius: 3px;
+    }
+
+    .banner-mobile .subtitle {
+      font-size: 14.5px;
+      margin-top: 2px;
+    }
+
+    .banner-mobile .amount {
+      font-size: 27px;
+      line-height: 1.3;
+    }
+
+    .banner-mobile .jackpot-word {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    /* Mobile button lowered to ~12px from bottom edge (matching Figma 130:512) */
+    .banner-mobile .cta-stage {
+      right: -12px;
+      bottom: -11px;
+      width: 170px;
+      height: 82px;
+    }
+
+    .banner-mobile .btn-base-glow {
+      width: 142px;
+      height: 46px;
+      transform: translateY(10px);
+      filter: blur(12px);
+    }
+
+    .banner-mobile .btn-promo {
+      width: 104px;
+      height: 36px;
+      padding: 0 18px;
+      font-size: 12.5px;
+      border-radius: 7px;
+    }
+    /* ============ SUBTLE FALLING 3D COINS & EMERALD CLOVERS ============ */
+    .falling-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      perspective: 700px;
+      overflow: hidden;
+    }
+
+    .coin-drop,
+    .clover-drop {
+      position: absolute;
+      top: -64px;
+      left: var(--x, 50%);
+      width: var(--size, 36px);
+      height: var(--size, 36px);
+      opacity: var(--alpha, 0.72);
+      filter: blur(var(--blur, 0px));
+      animation: fallDrift var(--dur, 11s) linear var(--delay, 0s) infinite;
+      will-change: transform;
+    }
+
+    /* Real 36-frame transparent WebP spritesheet coin (zero cardboard!) */
+    .coin-sprite {
+      width: 100%;
+      height: 100%;
+      background-image: url("./assets/coin-sprite.webp");
+      background-repeat: no-repeat;
+      background-size: 3600% 100%;
+      background-position: 0% 0%;
+      transform: scaleX(var(--flip, 1));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      animation: coinSpriteFlip var(--spin-dur, 2.2s) steps(35) var(--spin-delay, 0s) infinite;
+      will-change: background-position;
+    }
+
+    @keyframes coinSpriteFlip {
+      from { background-position: 0% 0%; }
+      to   { background-position: 100% 0%; }
+    }
+
+    @keyframes fallDrift {
+      0% {
+        transform: translate3d(0, -10%, 0) rotate(var(--r0, 0deg));
+      }
+      50% {
+        transform: translate3d(var(--drift, 14px), 170px, 0) rotate(calc(var(--r0, 0deg) + 18deg));
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 14px) * -0.4), 340px, 0) rotate(calc(var(--r0, 0deg) + 34deg));
+      }
+    }
+
+    .banner-mobile .coin-drop,
+    .banner-mobile .clover-drop {
+      top: -42px;
+      animation-name: fallDriftMobile;
+    }
+
+    @keyframes fallDriftMobile {
+      0% {
+        transform: translate3d(0, -10%, 0) rotate(var(--r0, 0deg));
+      }
+      50% {
+        transform: translate3d(var(--drift, 8px), 115px, 0) rotate(calc(var(--r0, 0deg) + 16deg));
+      }
+      100% {
+        transform: translate3d(calc(var(--drift, 8px) * -0.4), 235px, 0) rotate(calc(var(--r0, 0deg) + 30deg));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- DESKTOP BANNER -->
+  <div class="block">
+    <div class="banner banner-desktop" id="bannerDesktop">
+      <div class="bg-clip">
+        <div class="banner-bg" id="deskBg"></div>
+        <div class="falling-layer" id="deskFalling" aria-hidden="true"></div>
+        <div class="banner-fade"></div>
+      </div>
+
+      <div class="copy" id="deskCopy">
+        <div class="top-row anim-item d1">
+          <span class="badge">Fortune Wheel</span>
+          <span class="subtitle">Spin For Prizes</span>
+        </div>
+        <div class="amount-wrap anim-item d2">
+          <span class="amount">$ 50,000</span>
+        </div>
+        <div class="jackpot-word anim-item d3">Jackpot</div>
+      </div>
+
+      <div class="cta-stage" id="deskCta">
+        <div class="btn-base-glow" aria-hidden="true"></div>
+        <canvas class="orbit-layer orbit-back" data-mode="desktop"></canvas>
+        <button class="btn-promo" type="button">View more</button>
+        <canvas class="orbit-layer orbit-front" data-mode="desktop"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BANNER -->
+  <div class="block">
+    <div class="banner banner-mobile" id="bannerMobile">
+      <div class="bg-clip">
+        <div class="banner-bg"></div>
+        <div class="falling-layer" id="mobFalling" aria-hidden="true"></div>
+        <div class="banner-fade"></div>
+      </div>
+
+      <div class="copy">
+        <span class="badge anim-item d1">Fortune Wheel</span>
+        <span class="subtitle anim-item d2">Spin For Prizes</span>
+        <div class="amount-wrap anim-item d3">
+          <span class="amount">$ 50,000</span>
+        </div>
+        <div class="jackpot-word anim-item d4">Jackpot</div>
+      </div>
+
+      <div class="cta-stage" id="mobCta">
+        <div class="btn-base-glow" aria-hidden="true"></div>
+        <canvas class="orbit-layer orbit-back" data-mode="mobile"></canvas>
+        <button class="btn-promo" type="button">View more</button>
+        <canvas class="orbit-layer orbit-front" data-mode="mobile"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ STAGGERED ENTRANCE ============
+    const banners = [document.getElementById('bannerDesktop'), document.getElementById('bannerMobile')];
+    function replayEntrance() {
+      for (const b of banners) b.classList.remove('entered');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          for (const b of banners) b.classList.add('entered');
+        });
+      });
+    }
+    window.addEventListener('load', replayEntrance);
+
+    // Shared preloaded 36-frame coin spritesheet for razor-sharp canvas drawImage (zero sub-pixel glitch!)
+    const coinSpriteImg = new Image();
+    coinSpriteImg.src = './assets/coin-sprite.webp';
+    const COIN_FRAMES = 36;
+    const COIN_FRAME_SZ = 128;
+
+    // ============ 3D GOLDEN COMET ORBIT ENGINE ============
+    function initOrbitStage(stageEl, mode) {
+      const backCanvas = stageEl.querySelector('.orbit-back');
+      const frontCanvas = stageEl.querySelector('.orbit-front');
+      const btn = stageEl.querySelector('.btn-promo');
+      const backCtx = backCanvas.getContext('2d');
+      const frontCtx = frontCanvas.getContext('2d');
+
+      const isMobile = mode === 'mobile';
+      let W = isMobile ? 170 : 300;
+      let H = isMobile ? 82 : 130;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        const rect = stageEl.getBoundingClientRect();
+        W = rect.width || W;
+        H = rect.height || H;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        for (const c of [backCanvas, frontCanvas]) {
+          c.width = Math.round(W * DPR);
+          c.height = Math.round(H * DPR);
+        }
+        backCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        frontCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const scale = isMobile ? 0.68 : 1.0;
+      const orbits = [
+        { rx: 108 * scale, ry: 30 * scale, tilt: -0.17, speed: 1.05, headAlpha: 1.0, width: isMobile ? 1.5 : 2.0, trailLen: 2.35, offset: 0.4 },
+        { rx: 118 * scale, ry: 35 * scale, tilt: -0.13, speed: 0.78, headAlpha: 0.72, width: isMobile ? 1.0 : 1.25, trailLen: 1.85, offset: 3.6 },
+        { rx: 98 * scale, ry: 25 * scale, tilt: -0.21, speed: 1.28, headAlpha: 0.48, width: isMobile ? 0.75 : 0.95, trailLen: 1.45, offset: 2.0 },
+      ];
+
+      function project(angle, o) {
+        const x0 = Math.cos(angle) * o.rx;
+        const y0 = Math.sin(angle) * o.ry;
+        const cosT = Math.cos(o.tilt);
+        const sinT = Math.sin(o.tilt);
+        return {
+          x: W / 2 + x0 * cosT - y0 * sinT,
+          y: H / 2 + x0 * sinT + y0 * cosT,
+          depth: Math.sin(angle),
+        };
+      }
+
+      // Fewer subtle golden dust sparks (14 desktop, 10 mobile)
+      const sparks = Array.from({ length: isMobile ? 10 : 14 }, (_, i) => {
+        const o = orbits[i % orbits.length];
+        return {
+          orbit: o,
+          angle: Math.random() * Math.PI * 2,
+          speedMul: 0.55 + Math.random() * 0.65,
+          radialJitter: (Math.random() - 0.5) * (isMobile ? 6 : 10),
+          yJitter: (Math.random() - 0.5) * (isMobile ? 4 : 6),
+          size: (0.45 + Math.random() * 0.6) * (isMobile ? 0.85 : 1),
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 2.0 + Math.random() * 3.5,
+        };
+      });
+
+      let hovered = false;
+      let t = 0;
+      let speedBoost = 1;
+      let lastTime = performance.now();
+
+      btn.addEventListener('mouseenter', () => { hovered = true; });
+      btn.addEventListener('mouseleave', () => { hovered = false; });
+
+      function drawRadialGlow(ctx, x, y, r, alpha, spread = 2.6) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * spread);
+        g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+        g.addColorStop(0.28, `rgba(255, 232, 118, ${alpha * 0.85})`);
+        g.addColorStop(0.62, `rgba(252, 194, 24, ${alpha * 0.28})`);
+        g.addColorStop(1, 'rgba(252, 176, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * spread, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawTrack(ctx, o, frontPass) {
+        const steps = 80;
+        ctx.save();
+        ctx.lineWidth = isMobile ? 0.75 : 1;
+        ctx.strokeStyle = frontPass
+          ? 'rgba(255, 214, 70, 0.22)'
+          : 'rgba(255, 198, 48, 0.14)';
+        let drawing = false;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const p = project((i / steps) * Math.PI * 2, o);
+          if ((p.depth >= 0) === frontPass) {
+            if (!drawing) { ctx.moveTo(p.x, p.y); drawing = true; }
+            else { ctx.lineTo(p.x, p.y); }
+          } else {
+            drawing = false;
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTrail(ctx, o, headAngle, frontPass) {
+        const segments = 52;
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let i = 0; i < segments; i++) {
+          const f0 = i / segments;
+          const f1 = (i + 1) / segments;
+          const p0 = project(headAngle + (1 - f0) * o.trailLen, o);
+          const p1 = project(headAngle + (1 - f1) * o.trailLen, o);
+          const midDepth = (p0.depth + p1.depth) * 0.5;
+          if ((midDepth >= 0) !== frontPass) continue;
+
+          const fade = Math.pow(f1, 2.2) * o.headAlpha;
+          const depthScale = 0.72 + (midDepth + 1) * 0.22;
+
+          ctx.strokeStyle = `rgba(255, 188, 20, ${fade * 0.42})`;
+          ctx.lineWidth = (o.width * 3.6 * f1 + 1.0) * depthScale;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          const r = Math.round(252 + 3 * f1);
+          const g = Math.round(192 + 63 * f1);
+          const b = Math.round(24 + 210 * Math.pow(f1, 2.6));
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, fade * 1.1)})`;
+          ctx.lineWidth = (o.width * f1 + 0.3) * depthScale;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+
+        const hp = project(headAngle, o);
+        if ((hp.depth >= 0) === frontPass) {
+          const size = (o.width * 2.0 + 0.8) * (0.78 + (hp.depth + 1) * 0.16);
+          drawRadialGlow(ctx, hp.x, hp.y, size, o.headAlpha * (hovered ? 1 : 0.9), 2.8);
+        }
+        ctx.restore();
+      }
+
+      // Lock coins strictly onto the exact same oval path & direction as the golden light orbit
+      // Rendered directly onto canvas via integer drawImage() crops — zero sub-pixel glitches, crisp Retina!
+      const mainOrbit = orbits[0];
+      const orbitCoins = isMobile
+        ? [
+            { orbit: mainOrbit, phase: 0.4,           size: 21, spinFps: 18, frameOffset: 0,  flip: false },
+            { orbit: mainOrbit, phase: 0.4 + Math.PI, size: 21, spinFps: 18, frameOffset: 18, flip: true },
+          ]
+        : [
+            { orbit: mainOrbit, phase: 0.4,           size: 28, spinFps: 18, frameOffset: 0,  flip: false },
+            { orbit: mainOrbit, phase: 0.4 + Math.PI, size: 28, spinFps: 18, frameOffset: 18, flip: true },
+          ];
+
+      function drawOrbitCoin(ctx, c, frontPass) {
+        if (!coinSpriteImg.complete || coinSpriteImg.naturalWidth === 0) return;
+        const ang = -t * c.orbit.speed + c.phase;
+        const p = project(ang, c.orbit);
+        if ((p.depth >= 0) !== frontPass) return;
+
+        const frameIdx = Math.floor(t * c.spinFps + c.frameOffset) % COIN_FRAMES;
+        const sc = 0.82 + (p.depth + 1) * 0.14;
+        const drawSz = c.size * sc;
+        // Natural dynamic tilt following the oval slope
+        const tiltRad = c.orbit.tilt + Math.sin(ang) * 0.28;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.translate(p.x, p.y);
+        ctx.rotate(tiltRad);
+        if (c.flip) ctx.scale(-1, 1);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 2;
+        ctx.drawImage(
+          coinSpriteImg,
+          frameIdx * COIN_FRAME_SZ,
+          0,
+          COIN_FRAME_SZ,
+          COIN_FRAME_SZ,
+          -drawSz / 2,
+          -drawSz / 2,
+          drawSz,
+          drawSz
+        );
+        ctx.restore();
+      }
+
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        // Constant calm speed — no hover acceleration
+        t += dt;
+
+        backCtx.clearRect(0, 0, W, H);
+        frontCtx.clearRect(0, 0, W, H);
+        backCtx.globalCompositeOperation = 'lighter';
+        frontCtx.globalCompositeOperation = 'lighter';
+
+        for (const o of orbits) {
+          drawTrack(backCtx, o, false);
+          drawTrack(frontCtx, o, true);
+        }
+        for (const o of orbits) {
+          const headAngle = -t * o.speed + o.offset;
+          drawTrail(backCtx, o, headAngle, false);
+          drawTrail(frontCtx, o, headAngle, true);
+        }
+        for (const s of sparks) {
+          s.angle -= dt * s.orbit.speed * s.speedMul;
+          const p = project(s.angle, s.orbit);
+          const twinkle = 0.35 + 0.65 * Math.sin(t * s.twinkleSpeed + s.twinklePhase);
+          const depthAlpha = 0.25 + (p.depth + 1) * 0.22;
+          const x = p.x + Math.cos(s.angle) * s.radialJitter;
+          const y = p.y + Math.sin(s.angle) * s.yJitter;
+          const alpha = twinkle * depthAlpha * (hovered ? 0.9 : 0.68);
+          const r = s.size * (0.75 + (p.depth + 1) * 0.2);
+          drawRadialGlow(p.depth >= 0 ? frontCtx : backCtx, x, y, r, Math.min(1, alpha), 2.2);
+        }
+
+        // Draw crisp tilted spritesheet coins right along the oval behind & in front of button!
+        for (const c of orbitCoins) {
+          drawOrbitCoin(backCtx, c, false);
+          drawOrbitCoin(frontCtx, c, true);
+        }
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    initOrbitStage(document.getElementById('deskCta'), 'desktop');
+    initOrbitStage(document.getElementById('mobCta'), 'mobile');
+
+    // ============ 4. SOLID 36-FRAME FALLING COINS (some mirrored, no clovers) ============
+    function populateFalling(containerId, items) {
+      const root = document.getElementById(containerId);
+      if (!root) return;
+      for (const it of items) {
+        const el = document.createElement('div');
+        el.className = 'coin-drop';
+        el.style.setProperty('--x', it.x);
+        el.style.setProperty('--size', `${it.size}px`);
+        el.style.setProperty('--dur', `${it.dur}s`);
+        el.style.setProperty('--delay', `${it.delay}s`);
+        el.style.setProperty('--alpha', it.alpha ?? 1);
+        el.style.setProperty('--blur', `${it.blur || 0}px`);
+        el.style.setProperty('--drift', `${it.drift || 12}px`);
+        el.style.setProperty('--r0', `${it.r0 || 0}deg`);
+        el.style.setProperty('--spin-dur', `${it.spinDur || 2.2}s`);
+        el.style.setProperty('--spin-delay', `${it.spinDelay || 0}s`);
+        el.style.setProperty('--flip', it.flip ? '-1' : '1');
+
+        el.innerHTML = `<div class="coin-sprite"></div>`;
+        root.appendChild(el);
+      }
+    }
+
+    // Vertical falling background coins removed — clean oval coin orbit lives right inside the CTA button!
+  </script>
+</body>
+</html>
