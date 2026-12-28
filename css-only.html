@@ -154,12 +154,11 @@
     }
 
     .fade-in {
-      animation: fadeUp 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
       will-change: opacity, transform, filter;
     }
-    .d1 { animation-delay: 0.12s; }
-    .d2 { animation-delay: 0.38s; }
-    .d3 { animation-delay: 0.66s; }
+    /* All text lines appear together smoothly (no staggered delay) */
+    .d1, .d2, .d3 { animation-delay: 0s; }
 
     @keyframes fadeUp {
       from {
